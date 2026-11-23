@@ -1,0 +1,1111 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Similarity Checker</title>
+
+<!-- Library Excel: simpan xlsx.full.min.js di folder yang sama -->
+<script src="./xlsx.full.min.js"></script>
+
+<style>
+:root {
+  --bg: #f3f6f9;
+  --white: #ffffff;
+  --ink: #17212b;
+  --muted: #718096;
+  --line: #e3e9ee;
+  --accent: #1d5f73;
+  --accent-dark: #164b5c;
+  --soft: #edf5f6;
+  --orange: #fff3e5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.app {
+  max-width: 1250px;
+  margin: auto;
+  padding: 32px 24px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 5px 0 0;
+}
+
+.offline {
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #edf8f1;
+  color: #28744b;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 4px 16px #243b5308;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.types {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  background: #f1f4f6;
+  padding: 6px 9px;
+  border-radius: 5px;
+}
+
+.drop {
+  min-height: 130px;
+  border: 1.5px dashed #b9c9d1;
+  border-radius: 11px;
+  background: #fbfdfe;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.drop:hover,
+.drop.drag {
+  background: #f1f8f9;
+  border-color: var(--accent);
+}
+
+.drop input { display: none; }
+
+.upload-icon {
+  font-size: 23px;
+  color: var(--accent);
+  background: var(--soft);
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+
+.drop strong { font-size: 13px; }
+.drop small { font-size: 11px; color: var(--muted); }
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto;
+  gap: 18px;
+  align-items: end;
+  margin-top: 18px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #52616d;
+}
+
+select {
+  height: 39px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 10px;
+  background: white;
+  color: var(--ink);
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.control small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+#thresholdValue {
+  float: right;
+  color: var(--accent);
+}
+
+button {
+  height: 40px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.primary:hover { background: var(--accent-dark); }
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #edf3f5;
+  color: var(--accent);
+}
+
+.status {
+  min-height: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 15px 0 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.stat {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+
+.stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 7px;
+}
+
+.stat b { font-size: 23px; }
+
+.results { margin-top: 14px; }
+
+.result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  max-height: 68vh;
+  background: white;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 11px;
+}
+
+th, td {
+  padding: 9px 11px;
+  border-right: 1px solid #e8edf0;
+  border-bottom: 1px solid #e8edf0;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 85px;
+  max-width: 260px;
+  vertical-align: top;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #eef3f5;
+  color: #4d5e69;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+td.meta {
+  background: #f8fafb;
+  color: #657580;
+  white-space: nowrap;
+  min-width: 75px;
+}
+
+td.d-cell {
+  background: var(--orange);
+  font-weight: 700;
+}
+
+tr.match-first td {
+  border-top: 2px solid #a9bdc6;
+}
+
+tr.match-second td {
+  background: #f8fbfc;
+}
+
+tr.match-second td.d-cell {
+  background: #fff0dc;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #9aa5ad;
+  font-size: 10px;
+  padding: 20px;
+}
+
+@media(max-width:700px) {
+  .app { padding: 22px 12px; }
+  .controls { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  header { align-items: flex-start; }
+  .panel { padding: 16px; }
+  .result-head { flex-direction: column; }
+  .secondary { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header>
+  <div class="logo">EX</div>
+  <div>
+    <p class="eyebrow">OFFLINE SPREADSHEET UTILITY</p>
+    <h1>Excel Similarity Checker</h1>
+    <p class="subtitle">Pemeriksaan duplikat dan teks mirip berdasarkan kolom D.</p>
+  </div>
+  <span class="offline">● OFFLINE</span>
+</header>
+
+<section class="panel">
+
+  <div class="panel-title">
+    <div>
+      <p class="eyebrow">01 / INPUT</p>
+      <h2>Pilih file Excel</h2>
+    </div>
+    <span class="types">XLS · XLSX</span>
+  </div>
+
+  <label class="drop" id="dropzone" for="fileInput">
+    <input id="fileInput" type="file" accept=".xls,.xlsx">
+    <span class="upload-icon">↑</span>
+    <strong id="fileLabel">Klik untuk memilih atau tarik file ke sini</strong>
+    <small>File diproses langsung di browser dan tidak dikirim ke server.</small>
+  </label>
+
+  <div class="controls">
+
+    <label class="control">
+      Worksheet
+      <select id="sheetSelect" disabled>
+        <option value="__ALL__">Semua worksheet</option>
+      </select>
+    </label>
+
+    <label class="control">
+      Batas kemiripan
+      <b id="thresholdValue">80%</b>
+      <input id="threshold" type="range"
+        min="50" max="100" value="80" step="1" disabled>
+      <small>Nilai lebih rendah membuat pemeriksaan lebih sensitif.</small>
+    </label>
+
+    <button id="analyzeBtn" class="primary" disabled>
+      Periksa Data →
+    </button>
+
+  </div>
+
+  <p id="status" class="status" aria-live="polite">
+    Pilih file Excel untuk memulai.
+  </p>
+
+</section>
+
+<section class="stats" id="stats" hidden>
+  <div class="stat">
+    <span>Baris diperiksa</span>
+    <b id="rowsCount">0</b>
+  </div>
+  <div class="stat">
+    <span>Pasangan ditemukan</span>
+    <b id="pairsCount">0</b>
+  </div>
+  <div class="stat">
+    <span>Duplikat identik</span>
+    <b id="exactCount">0</b>
+  </div>
+  <div class="stat">
+    <span>Teks mirip</span>
+    <b id="similarCount">0</b>
+  </div>
+</section>
+
+<section class="panel results" id="resultsPanel" hidden>
+
+  <div class="result-head">
+    <div>
+      <p class="eyebrow">02 / RESULTS</p>
+      <h2>Hasil perbandingan</h2>
+      <p class="note">
+        Setiap pasangan ditampilkan seperti Excel:
+        baris pertama, kemudian baris pembanding di bawahnya.
+      </p>
+    </div>
+    <button id="exportBtn" class="secondary">
+      Unduh hasil CSV ↓
+    </button>
+  </div>
+
+  <div id="results"></div>
+
+</section>
+
+<footer>
+  Excel Similarity Checker · Pemrosesan lokal di perangkat
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+(() => {
+
+const $ = id => document.getElementById(id);
+
+const fileInput = $("fileInput");
+const dropzone = $("dropzone");
+
+let workbook = null;
+let sourceName = "";
+let lastPairs = [];
+
+/* =====================================================
+   PENGATURAN PEMERIKSAAN
+===================================================== */
+
+// Maksimal jumlah data berikutnya yang dibandingkan
+// dengan setiap data setelah pengurutan.
+const COMPARE_WINDOW = 5;
+
+/* =====================================================
+   UTILITAS
+===================================================== */
+
+const esc = value =>
+  String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[ch]));
+
+const cellText = value => {
+  if (value == null) return "";
+  if (value instanceof Date)
+    return value.toLocaleDateString("id-ID");
+
+  return String(value).trim();
+};
+
+// Abaikan cell kosong, angka 1, dan angka 2.
+function ignored(value) {
+
+  if (value == null || value === "")
+    return true;
+
+  if (typeof value === "number")
+    return value === 1 || value === 2;
+
+  const s = String(value).trim();
+
+  return s === "" || s === "1" || s === "2";
+}
+
+// Normalisasi teks sebelum dibandingkan.
+function normalize(value) {
+
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[‐‑‒–—]/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+/* =====================================================
+   ALGORITMA LEVENSHTEIN SIMILARITY
+===================================================== */
+
+function similarity(a, b) {
+
+  const x = normalize(a);
+  const y = normalize(b);
+
+  if (x === y) return 1;
+  if (!x || !y) return 0;
+
+  let prev = Array.from(
+    {length: y.length + 1},
+    (_, i) => i
+  );
+
+  for (let i = 1; i <= x.length; i++) {
+
+    const curr = [i];
+
+    for (let j = 1; j <= y.length; j++) {
+
+      const cost =
+        x[i - 1] === y[j - 1] ? 0 : 1;
+
+      curr[j] = Math.min(
+        curr[j - 1] + 1,
+        prev[j] + 1,
+        prev[j - 1] + cost
+      );
+
+    }
+
+    prev = curr;
+  }
+
+  return 1 -
+    prev[y.length] /
+    Math.max(x.length, y.length);
+}
+
+/* =====================================================
+   NAMA KOLOM EXCEL
+===================================================== */
+
+function colName(index) {
+
+  let s = "";
+
+  for (
+    let n = index + 1;
+    n > 0;
+    n = Math.floor((n - 1) / 26)
+  ) {
+    s = String.fromCharCode(
+      65 + (n - 1) % 26
+    ) + s;
+  }
+
+  return s;
+}
+
+function columnIndex(name) {
+
+  let n = 0;
+
+  for (const ch of name) {
+    n = n * 26 + ch.charCodeAt(0) - 64;
+  }
+
+  return n;
+}
+
+/* =====================================================
+   MEMBACA WORKSHEET
+===================================================== */
+
+function getSheetRows(sheetName) {
+
+  const ws = workbook.Sheets[sheetName];
+
+  if (!ws || !ws["!ref"]) {
+    return {
+      rows: [],
+      headers: []
+    };
+  }
+
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+
+  // Ambil seluruh kolom mulai A sampai kolom terakhir.
+  const headers = [];
+
+  for (let c = 0; c <= range.e.c; c++) {
+    headers.push(colName(c));
+  }
+
+  const rows = [];
+
+  // Baris pertama worksheet dilewati.
+  // D1 tidak ikut diperiksa.
+  for (
+    let r = Math.max(1, range.s.r);
+    r <= range.e.r;
+    r++
+  ) {
+
+    const d = ws[
+      XLSX.utils.encode_cell({r, c: 3})
+    ];
+
+    const dValue = d
+      ? (d.w ?? d.v ?? "")
+      : "";
+
+    // Abaikan D kosong, 1, dan 2.
+    if (ignored(dValue)) continue;
+
+    const values = [];
+
+    // Ambil seluruh isi baris, termasuk kolom kosong.
+    for (let c = 0; c <= range.e.c; c++) {
+
+      const cell = ws[
+        XLSX.utils.encode_cell({r, c})
+      ];
+
+      values.push(
+        cell ? cellText(cell.w ?? cell.v ?? "") : ""
+      );
+    }
+
+    rows.push({
+      sheet: sheetName,
+      rowNumber: r + 1,
+      dValue: cellText(dValue),
+      norm: normalize(dValue),
+      values
+    });
+
+  }
+
+  return {rows, headers};
+}
+
+/* =====================================================
+   MEMBACA FILE EXCEL
+===================================================== */
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+async function loadFile(file) {
+
+  if (!file) return;
+
+  if (!/\.(xls|xlsx)$/i.test(file.name)) {
+    setStatus("Pilih file dengan format XLS atau XLSX.");
+    return;
+  }
+
+  if (typeof XLSX === "undefined") {
+    setStatus(
+      "Library xlsx.full.min.js tidak ditemukan. " +
+      "Letakkan library di folder yang sama dengan HTML."
+    );
+    return;
+  }
+
+  setStatus("Membaca file Excel...");
+
+  $("analyzeBtn").disabled = true;
+
+  try {
+
+    workbook = XLSX.read(
+      await file.arrayBuffer(),
+      {cellDates: true}
+    );
+
+    sourceName = file.name;
+
+    $("sheetSelect").innerHTML =
+      '<option value="__ALL__">Semua worksheet</option>';
+
+    workbook.SheetNames.forEach(name => {
+
+      const option = document.createElement("option");
+
+      option.value = name;
+      option.textContent = name;
+
+      $("sheetSelect").appendChild(option);
+
+    });
+
+    $("sheetSelect").disabled = false;
+    $("threshold").disabled = false;
+    $("analyzeBtn").disabled = false;
+
+    $("fileLabel").textContent = file.name;
+
+    $("stats").hidden = true;
+    $("resultsPanel").hidden = true;
+
+    setStatus(
+      `${file.name} berhasil dibaca · ` +
+      `${workbook.SheetNames.length} worksheet.`
+    );
+
+  } catch (err) {
+
+    workbook = null;
+
+    setStatus("Gagal membaca file: " + err.message);
+
+  }
+}
+
+/* =====================================================
+   PROSES PEMBANDINGAN CEPAT
+===================================================== */
+
+// 1. Urutkan data berdasarkan isi kolom D.
+// 2. Bandingkan dengan maksimal 5 data setelahnya.
+// 3. Hindari membandingkan semua kombinasi baris.
+//
+// Sorting: O(n log n)
+// Perbandingan kandidat: O(n * COMPARE_WINDOW)
+
+function findMatches(rows, minScore) {
+
+  const sorted = rows.slice().sort(
+    (a, b) => a.norm.localeCompare(b.norm, "id")
+  );
+
+  const pairs = [];
+
+  for (let i = 0; i < sorted.length; i++) {
+
+    const a = sorted[i];
+
+    const limit = Math.min(
+      sorted.length,
+      i + COMPARE_WINDOW + 1
+    );
+
+    for (let j = i + 1; j < limit; j++) {
+
+      const b = sorted[j];
+
+      const score = similarity(
+        a.dValue,
+        b.dValue
+      );
+
+      if (score >= minScore) {
+
+        pairs.push({
+          a,
+          b,
+          score,
+          exact: a.norm === b.norm
+        });
+
+      }
+
+    }
+
+  }
+
+  return pairs;
+}
+
+/* =====================================================
+   TAMPILAN HASIL SEPERTI EXCEL
+===================================================== */
+
+function renderTable(pairs, headers) {
+
+  if (!pairs.length) {
+
+    $("results").innerHTML = `
+      <div class="empty">
+        Tidak ditemukan pasangan yang memenuhi
+        batas kemiripan.<br>
+        Coba turunkan batas kemiripan.
+      </div>
+    `;
+
+    return;
+  }
+
+  const meta = [
+    "Status",
+    "Kemiripan",
+    "Worksheet",
+    "Baris Excel"
+  ];
+
+  let html = `
+    <div class="table-wrap">
+    <table>
+    <thead>
+    <tr>
+  `;
+
+  [...meta, ...headers].forEach(h => {
+    html += `<th>${esc(h)}</th>`;
+  });
+
+  html += `
+    </tr>
+    </thead>
+    <tbody>
+  `;
+
+  pairs.forEach((pair, index) => {
+
+    const status = pair.exact
+      ? "DUPLIKAT IDENTIK"
+      : "TEKS MIRIP";
+
+    // Dua baris ditampilkan berurutan.
+    [pair.a, pair.b].forEach((row, side) => {
+
+      html += `
+        <tr class="${side === 0
+          ? "match-first"
+          : "match-second"}">
+      `;
+
+      html += `
+        <td class="meta">
+          ${side === 0
+            ? `Pasangan ${index + 1} · ${status}`
+            : "↳ Data pembanding"}
+        </td>
+
+        <td class="meta">
+          ${(pair.score * 100).toFixed(1)}%
+        </td>
+
+        <td class="meta">
+          ${esc(row.sheet)}
+        </td>
+
+        <td class="meta">
+          ${row.rowNumber}
+        </td>
+      `;
+
+      row.values.forEach((value, j) => {
+
+        html += `
+          <td class="${headers[j] === "D"
+            ? "d-cell"
+            : ""}">
+            ${esc(value)}
+          </td>
+        `;
+
+      });
+
+      html += "</tr>";
+
+    });
+
+  });
+
+  html += `
+    </tbody>
+    </table>
+    </div>
+  `;
+
+  $("results").innerHTML = html;
+}
+
+/* =====================================================
+   MENJALANKAN ANALISIS
+===================================================== */
+
+function analyze() {
+
+  if (!workbook) return;
+
+  const selected = $("sheetSelect").value;
+
+  const names = selected === "__ALL__"
+    ? workbook.SheetNames
+    : [selected];
+
+  const pairs = [];
+  const headerSet = new Set();
+
+  let count = 0;
+
+  names.forEach(name => {
+
+    const result = getSheetRows(name);
+
+    count += result.rows.length;
+
+    result.headers.forEach(h => {
+      headerSet.add(h);
+    });
+
+    pairs.push(
+      ...findMatches(
+        result.rows,
+        Number($("threshold").value) / 100
+      )
+    );
+
+  });
+
+  // Urutkan hasil berdasarkan worksheet dan nomor baris.
+  pairs.sort((a, b) =>
+    a.a.sheet.localeCompare(b.a.sheet) ||
+    a.a.rowNumber - b.a.rowNumber
+  );
+
+  lastPairs = pairs;
+
+  const headers = [...headerSet].sort(
+    (a, b) => columnIndex(a) - columnIndex(b)
+  );
+
+  $("rowsCount").textContent =
+    count.toLocaleString("id-ID");
+
+  $("pairsCount").textContent =
+    pairs.length.toLocaleString("id-ID");
+
+  $("exactCount").textContent =
+    pairs.filter(p => p.exact).length
+      .toLocaleString("id-ID");
+
+  $("similarCount").textContent =
+    pairs.filter(p => !p.exact).length
+      .toLocaleString("id-ID");
+
+  $("stats").hidden = false;
+  $("resultsPanel").hidden = false;
+
+  renderTable(pairs, headers);
+
+  setStatus(
+    pairs.length
+      ? `Selesai. Ditemukan ${pairs.length} pasangan untuk ditinjau.`
+      : "Selesai. Tidak ada pasangan yang ditemukan."
+  );
+
+}
+
+/* =====================================================
+   EXPORT CSV
+===================================================== */
+
+function exportCSV() {
+
+  if (!lastPairs.length) return;
+
+  const rows = [[
+    "Status",
+    "Kemiripan",
+    "Worksheet",
+    "Baris Excel",
+    "Kolom D",
+    "Seluruh Baris"
+  ]];
+
+  lastPairs.forEach(pair => {
+
+    [pair.a, pair.b].forEach((row, side) => {
+
+      const fullRow = row.values
+        .map((value, index) =>
+          `${colName(index)}: ${value}`
+        )
+        .join(" | ");
+
+      rows.push([
+        side === 0
+          ? (pair.exact
+              ? "DUPLIKAT IDENTIK"
+              : "TEKS MIRIP")
+          : "DATA PEMBANDING",
+
+        (pair.score * 100).toFixed(1) + "%",
+
+        row.sheet,
+        row.rowNumber,
+        row.dValue,
+        fullRow
+      ]);
+
+    });
+
+  });
+
+  const csv = "\uFEFF" +
+    rows.map(row =>
+      row.map(value =>
+        '"' + String(value ?? "").replace(/"/g, '""') + '"'
+      ).join(";")
+    ).join("\r\n");
+
+  const url = URL.createObjectURL(
+    new Blob([csv], {
+      type: "text/csv;charset=utf-8"
+    })
+  );
+
+  const a = document.createElement("a");
+
+  a.href = url;
+
+  a.download =
+    (sourceName.replace(/\.[^.]+$/, "") || "hasil") +
+    "_similarity.csv";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+
+}
+
+/* =====================================================
+   EVENT LISTENERS
+===================================================== */
+
+fileInput.addEventListener("change", e => {
+  loadFile(e.target.files[0]);
+});
+
+$("analyzeBtn").addEventListener("click", analyze);
+
+$("threshold").addEventListener("input", () => {
+  $("thresholdValue").textContent =
+    $("threshold").value + "%";
+});
+
+$("exportBtn").addEventListener("click", exportCSV);
+
+// Drag and drop file.
+
+["dragenter", "dragover"].forEach(name => {
+
+  dropzone.addEventListener(name, e => {
+    e.preventDefault();
+    dropzone.classList.add("drag");
+  });
+
+});
+
+["dragleave", "drop"].forEach(name => {
+
+  dropzone.addEventListener(name, e => {
+    e.preventDefault();
+    dropzone.classList.remove("drag");
+  });
+
+});
+
+dropzone.addEventListener("drop", e => {
+
+  const file = e.dataTransfer.files[0];
+
+  if (file) loadFile(file);
+
+});
+
+})();
+</script>
+
+</body>
+</html>
