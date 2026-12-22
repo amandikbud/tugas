@@ -381,6 +381,14 @@ body{padding-top:44px}
     s = s.replace(/[\s,]/g, '').replace(/\.\d+$/, '');
     return s.replace(/[^0-9-]/g, '');
   }
+  function formatRupiahPreview(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
+    const num = Number(raw);
+    if (!Number.isFinite(num)) return raw;
+    const sign = num < 0 ? '-' : '';
+    return `${sign}Rp${Math.round(Math.abs(num)).toLocaleString('id-ID')}`;
+  }
   function amountValue(value) {
     if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
     let s = String(value ?? '').trim().replace(/[\s,]/g, '').replace(/[^0-9.\-]/g, '');
@@ -406,7 +414,7 @@ body{padding-top:44px}
       } else {
         if (!label) continue;
         // Kolom N dipasangkan dengan AS. Jika AS berisi nominal, tulis CekLagi.
-        if (descriptionColumns[i] === 13 && /^Credit Card$/i.test(label) && rawAmount.trim() !== '') label = 'Credit Card (cek fisiknya)';
+        if (descriptionColumns[i] === 13 && /^Credit Card$/i.test(label) && rawAmount.trim() !== '') label = 'CC/DEBIT/QR';
       }
       items.push({ label, value, sourceIndex: i });
     }
@@ -451,7 +459,7 @@ body{padding-top:44px}
     const groupMap = new Map(); let totalGaps = 0;
     const combinedProfessions = professions.filter(p => combinedCodes.has(p.code));
     if (combinedProfessions.length) {
-      const group = {key:'COMBINED_10_12_14_18',title:'Outlet 10, 12, 14, dan 18',subtitle:'Dikelompokkan per hari; urutan outlet dalam setiap hari: 10, 12, 14, 18',rows:[],dataCount:0,missingAO:0,gaps:0};
+      const group = {key:'COMBINED_10_12_14_18',title:'Resto, Pool Bar, Room Service, Banquet',subtitle:'Dikelompokkan per hari; urutan outlet dalam setiap hari: Resto, Pool Bar, Room Service, Banquet',rows:[],dataCount:0,missingAO:0,gaps:0};
       const dayMap = new Map();
       for (const prof of combinedProfessions) {
         prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
@@ -485,7 +493,7 @@ body{padding-top:44px}
     for (const prof of professions) {
       if (combinedCodes.has(prof.code) || combinedAOCodes.has(prof.code)) continue;
       prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
-      const group={key:prof.key,title:prof.label,subtitle:'Output khusus untuk outlet ini; AN diurutkan menaik',rows:[],dataCount:0,missingAO:0,gaps:0};
+      const group={key:prof.key,title:prof.label,subtitle:'Output khusus untuk outlet ini; Bill Sistem diurutkan menaik',rows:[],dataCount:0,missingAO:0,gaps:0};
       let previous=null;
       for (const record of prof.records) {
         if (record.anNumeric == null) { group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++; continue; }
@@ -545,22 +553,26 @@ body{padding-top:44px}
       const section=document.createElement('section'); section.className='output-card';
       const flags=`${group.gaps?`<span class="mini-alert">${group.gaps} nomor terlewat</span>`:''}${group.missingAO?`<span class="mini-alert">${group.missingAO} AO kosong</span>`:''}`;
       const isCombinedAO=group.key==='COMBINED_28_30_32';
-      const headers=isCombinedAO?['Tanggal','Outlet','AN','AO','','','Nominal AP']:['Tanggal','Outlet','AN','AO','','','Nominal AP','Keterangan breakdown'];
+      const headers=isCombinedAO?['Tanggal','Outlet','AN','AO','','','NOMINAL']:['Tanggal','Outlet','NO BILL SISTEM','NO KERTAS BILL','','','NOMINAL','BREAKDOWN PEMBAYARAN'];
       const rowsHTML=group.rows.map(row=>{
         const cells=[...row.cells]; if(isCombinedAO) cells.length=headers.length; while(cells.length<headers.length) cells.push('');
         const rowClass=row.type==='gap'?' class="gap-row"':'';
         return `<tr${rowClass}>${cells.map((value,cellIndex)=>{
           let cls=''; let title='';
+          let displayVal=value;
           if(row.type==='gap' && cellIndex===2) cls='gap-number-cell';
           else if(row.type==='ao-gap' && cellIndex===3){cls='missing-ao';title='Nomor AO terlewat';}
           else if(row.type==='data' && cellIndex===2 && row.anMissing){cls='missing-ao';title='Kolom AN kosong pada CSV sumber';}
           else if(row.type==='data' && cellIndex===3 && row.aoMissing){cls='missing-ao';title='Kolom AO kosong pada CSV sumber';}
-          else if(row.type==='data' && cellIndex===6 && row.nominalMissing){cls='missing-ao';title='Nominal AP kosong pada CSV sumber';}
+          else if(row.type==='data' && cellIndex===6){
+            displayVal=formatRupiahPreview(value);
+            if(row.nominalMissing){cls='missing-ao';title='NOMINAL kosong pada CSV sumber';}
+          }
           else if(cellIndex===4||cellIndex===5) cls='blank-cell';
-          return `<td${cls?` class="${cls}"`:''}${title?` title="${title}"`:''}>${value===''?'&nbsp;':escapeHTML(value)}</td>`;
+          return `<td${cls?` class="${cls}"`:''}${title?` title="${title}"`:''}>${displayVal===''?'&nbsp;':escapeHTML(displayVal)}</td>`;
         }).join('')}</tr>`;
       }).join('');
-      section.innerHTML=`<div class="output-card-head"><div class="output-title-wrap"><span class="output-index">${String(index+1).padStart(2,'0')}</span><div><h4>${escapeHTML(group.title)}</h4><p>${group.dataCount.toLocaleString('id-ID')} baris data · AN terurut menaik per outlet${isCombinedAO?' · urutan berdasarkan AO, tanpa breakdown':' · urutan breakdown berdasarkan nominal terbesar'}</p></div></div><div class="output-flags">${flags}</div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div><div class="output-card-actions"><button class="secondary-button copy-group" type="button" data-key="${escapeHTML(group.key)}">Salin output ini</button><button class="text-button download-group" type="button" data-key="${escapeHTML(group.key)}">Unduh TXT ↘</button><span>${group.gaps} nomor AN terlewat</span></div>`;
+      section.innerHTML=`<div class="output-card-head"><div class="output-title-wrap"><span class="output-index">${String(index+1).padStart(2,'0')}</span><div><h4>${escapeHTML(group.title)}</h4><p>${group.dataCount.toLocaleString('id-ID')} baris data · AN terurut menaik per outlet${isCombinedAO?' · urutan berdasarkan AO, tanpa breakdown':' · urutan breakdown berdasarkan nominal terbesar'}</p></div></div><div class="output-flags">${flags}</div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div><div class="output-card-actions"><button class="secondary-button copy-group" type="button" data-key="${escapeHTML(group.key)}">Salin output ini</button><button class="text-button download-group" type="button" data-key="${escapeHTML(group.key)}">Unduh TXT ↘</button><span>${group.gaps} nomor Bill Sistem terlewat</span></div>`;
       outputs.appendChild(section);
     });
     outputs.querySelectorAll('.copy-group').forEach(b=>b.addEventListener('click',()=>copyGroup(b.dataset.key)));
@@ -599,7 +611,7 @@ body{padding-top:44px}
       const result=processRows(rows);if(!result.dataCount||!result.groups.length)throw new Error('Tidak ditemukan baris data valid. Periksa kolom B, D, AN, AO, dan AP.');
       processedGroups=result.groups;renderGroups(processedGroups);
       $('rowCount').textContent=result.dataCount.toLocaleString('id-ID');$('gapCount').textContent=result.totalGaps.toLocaleString('id-ID');$('groupCount').textContent=processedGroups.length.toLocaleString('id-ID');setStatus('Berhasil');
-      notify(`Berhasil memproses ${result.dataCount} baris, ${result.totalGaps} nomor AN terlewat, dan ${processedGroups.length} output.`);
+      notify(`Berhasil memproses ${result.dataCount} baris, ${result.totalGaps} nomor Bill Sistem terlewat, dan ${processedGroups.length} output.`);
     }catch(err){setStatus('Ada kesalahan');notify(err.message||'File tidak dapat diproses.','error');}
     finally{processButton.disabled=!selectedFile;}
   }
