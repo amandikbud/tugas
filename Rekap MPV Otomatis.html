@@ -7,36 +7,6 @@
 <!-- Letakkan xlsx.full.min.js di folder yang sama dengan file ini. -->
 <script src="./xlsx.full.min.js"></script>
 <style>
-:root{font-family:Segoe UI,Arial,sans-serif;color:#202820;background:#f3f5f1;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;padding:30px 16px}main{max-width:1100px;margin:auto}
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#28633c}
-h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.4px;margin:10px 0}
-.lead{color:#687269;line-height:1.7;max-width:720px;font-size:14px}
-.pill{display:inline-block;padding:7px 10px;background:#eaf4e8;color:#28633c;border:1px solid #d7e5d3;border-radius:7px;font-size:12px;font-weight:700}
-.panel{background:#fff;border:1px solid #e0e6dc;border-radius:15px;padding:22px;margin-top:22px;box-shadow:0 8px 30px #263b290a}
-.drop{display:block;text-align:center;padding:34px 16px;border:2px dashed #c5d4c5;border-radius:12px;background:#fafcf9;cursor:pointer}
-.drop:hover,.drop.dragover{border-color:#28633c;background:#f0f7ef}
-.drop strong{display:block}.drop small{display:block;color:#727c72;margin-top:9px;line-height:1.6}#fileInput{display:none}
-.muted{color:#727c72;font-size:12px;overflow-wrap:anywhere;margin-top:12px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
-.stat{padding:15px;border:1px solid #e1e7de;border-radius:10px;min-width:0}.stat span{display:block;color:#727c72;font-size:12px}.stat strong{display:block;font-size:24px;margin-top:8px;overflow-wrap:anywhere}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 14px}.toolbar h2{font-size:18px;margin:0}
-button{border:0;border-radius:8px;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:#28633c;color:white}.primary:hover:not(:disabled){background:#1d4d2e}.secondary{background:#edf1eb;color:#344a38}button:disabled{opacity:.45;cursor:not-allowed}
-.tablewrap{overflow:auto;max-height:430px;border:1px solid #e1e7de;border-radius:9px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #edf0eb}th{position:sticky;top:0;background:#f1f5ef;z-index:1;color:#3b5840}tbody tr:last-child td{border-bottom:0}
-.status{font-size:12px;line-height:1.7;margin-top:13px;overflow-wrap:anywhere;color:#687269}.success{color:#28633c}.error{color:#b42318}
-.toast-stack{position:fixed;top:14px;left:14px;z-index:9999;width:min(420px,calc(100vw - 28px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid #dce4d9;border-left:5px solid #4778a8;border-radius:10px;background:#fff;color:#263128;box-shadow:0 10px 32px #18251b24;font-size:13px;line-height:1.55;overflow-wrap:anywhere;animation:toastIn .18s ease-out}
-.toast.success{border-left-color:#27834b}.toast.error{border-left-color:#c83b32}.toast.warning{border-left-color:#c28a18}.toast.info{border-left-color:#4778a8}.toast strong{display:block;margin-bottom:2px}.toast .symbol{font-weight:900;font-size:16px;line-height:1.3}
-@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-.date-warning{margin-top:16px;padding:12px 14px;border:1px solid #efdca8;border-left:4px solid #c28a18;border-radius:9px;background:#fff9e9;color:#6c5014;font-size:12px;line-height:1.7}
-.legend{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.legend span{font-size:12px;border-radius:7px;padding:7px 9px;background:#eaf4e8;color:#28633c}.legend .off{background:#f0f1ef;color:#727c72}
-details{margin-top:20px;border:1px solid #e1e7de;border-radius:10px;padding:12px}summary{cursor:pointer;font-weight:700;font-size:13px}.diag{margin-top:12px}.diag td{white-space:normal;overflow-wrap:anywhere;max-width:260px}.bad{background:#fff7f5}.good{background:#f0f8ef}.foot{font-size:12px;line-height:1.7;color:#727c72;margin-top:18px}
-@media(max-width:600px){body{padding:20px 10px}.panel{padding:14px}.stats{grid-template-columns:1fr}.toolbar{align-items:stretch}.toolbar button{width:100%}}
-
-/* =========================================================
-   VISUAL REDESIGN — editorial operations / navy, teal & gold
-   Styling only: all existing HTML content and JavaScript remain intact.
-   ========================================================= */
 :root{
   color-scheme:light;
   --ink:#172b35;--ink-soft:#344c56;--muted:#5e747c;--muted-2:#71858b;
@@ -44,7 +14,7 @@ details{margin-top:20px;border:1px solid #e1e7de;border-radius:10px;padding:12px
   --navy:#102b34;--navy-2:#1c4248;--teal:#126d66;--teal-dark:#0a514c;
   --teal-soft:#e1efea;--gold:#e4a83d;--success:#176b4a;--danger:#a92d2d;
   --shadow:0 18px 42px rgba(16,43,52,.09);
-  font-family:'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--canvas)
+  font-family:'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--canvas);font-synthesis:none
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -132,7 +102,6 @@ details .diag{margin-bottom:15px}
  .toast-stack{top:10px;left:10px;width:calc(100vw - 20px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
 </style>
 </head>
 <body>
@@ -166,7 +135,7 @@ details .diag{margin-bottom:15px}
     <div class="tablewrap">
       <table>
         <thead><tr><th>Tanggal</th><th>Nama Orang</th><th>Nomor MV</th><th>Harga</th><th>Nomor Referensi</th><th>Keterangan</th></tr></thead>
-        <tbody id="resultBody"><tr><td colspan="4" style="text-align:center;color:#727c72">Pilih file untuk menampilkan hasil.</td></tr></tbody>
+        <tbody id="resultBody"><tr><td colspan="6" style="text-align:center;color:#727c72">Pilih file untuk menampilkan hasil.</td></tr></tbody>
       </table>
     </div>
     <div id="status" class="status" role="status" aria-live="polite">Menunggu file Excel.</div>
@@ -186,7 +155,7 @@ details .diag{margin-bottom:15px}
       <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama, nomor MV (angka saja), harga, nomor referensi, lalu Info TL Pay. Tanggal dari kolom B paling bawah diulang pada setiap baris hasil. Pengurutan dilakukan pada seluruh record berdasarkan teks kolom B; data D dan G tidak dipisahkan dari baris sumbernya. Harga memakai nilai sel asli jika tersimpan sebagai angka. Untuk offline, pastikan <b>xlsx.full.min.js</b> berada di folder yang sama dengan <b>index.html</b>.</p>
+    <p class="foot">Output: tanggal laporan, nama, nomor MV (dinormalisasi minimal 6 digit), harga, nomor referensi, lalu Info TL Pay. Tanggal dari kolom B paling bawah diulang pada setiap baris hasil. Pengurutan dilakukan dari terkecil ke terbesar berdasarkan digit nomor MV.</p>
   </section>
 </main>
 <script>
@@ -200,7 +169,6 @@ function status(message, type="") {
   el.textContent = message;
   el.className = "status " + type;
 }
-let toastTimers = [];
 function notify(message, type="info", title="") {
   const stack = $("toastStack");
   const toast = document.createElement("div");
@@ -220,12 +188,11 @@ function notify(message, type="info", title="") {
   toast.append(symbol, content);
   stack.prepend(toast);
   while (stack.children.length > 4) stack.lastElementChild.remove();
-  const timer = setTimeout(() => {
+  setTimeout(() => {
     toast.style.opacity = "0";
     toast.style.transform = "translateY(-5px)";
     setTimeout(() => toast.remove(), 220);
   }, 6500);
-  toastTimers.push(timer);
 }
 function clean(value) {
   return String(value ?? "").replace(/[\u00A0\u202F\u2007]/g, " ").trim();
@@ -235,19 +202,32 @@ function cellValue(sheet, col, row) {
   return cell && cell.v != null ? cell.v : "";
 }
 function parseMV(value) {
-  // Mendukung MV 213123 dan MV213123; output hanya angka tanpa awalan MV.
+  // Mendukung: "MV 213123", "MV213123", "5290", "05290", dll.
+  // Dinormalisasi ke minimal 6 digit (mis. 5290 -> 005290) untuk kode & urutan.
   const text = clean(value).replace(/[‐‑‒–—]/g, "-");
-  const match = text.match(/MV\s*(\d+)/i);
-  return match ? { code: match[1], sortKey: text } : null;
+  if (!text) return null;
+
+  const mvMatch = text.match(/MV\s*(\d+)/i);
+  let digits = null;
+  if (mvMatch) {
+    digits = mvMatch[1];
+  } else if (/^\d+$/.test(text)) {
+    digits = text;
+  }
+  if (!digits) return null;
+
+  const code = digits.padStart(6, "0");
+  const sortNum = BigInt(digits);
+  return { code, sortNum, rawDigits: digits };
 }
 function parsePerson(value) {
   const text = clean(value);
   const parts = text.split("/");
   if (parts.length < 2) return null;
-  const name = clean(parts[0]);
+  const name = clean(parts.slice(0, -1).join(" / "));
   const reference = clean(parts[parts.length - 1]);
   if (!name || !/^\d+$/.test(reference)) return null;
-  return {name, reference};
+  return { name, reference };
 }
 function parseReportDate(cell) {
   if (!cell || cell.v == null) return null;
@@ -256,7 +236,9 @@ function parseReportDate(cell) {
     jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
     apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
     aug: 7, august: 7, sep: 8, sept: 8, september: 8,
-    oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+    oct: 9, october: 9, nov: 10, nop: 10, november: 10,
+    dec: 11, des: 11, december: 11, desember: 11,
+    mei: 4, agu: 7, agt: 7, agustus: 7, okt: 9, oktober: 9
   };
   const monthNames = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -274,7 +256,6 @@ function parseReportDate(cell) {
     return `${day} ${monthNames[monthIndex]} ${year}`;
   }
 
-  // Date yang tersimpan sebagai teks, mis. 10-Nov-2026.
   const candidates = [cell.v, cell.w].filter(v => v != null).map(v => String(v).trim());
   for (const text of candidates) {
     const match = text.match(/^(\d{1,2})[\s\-\/]+([A-Za-z]{3,9})[\s\-\/,]+(\d{2}|\d{4})$/);
@@ -292,13 +273,11 @@ function parseReportDate(cell) {
     }
   }
 
-  // Excel dates can be stored as serial numbers with a date number format.
   if (typeof cell.v === "number" && cell.z && XLSX.SSF.is_date(cell.z)) {
     const parts = XLSX.SSF.parse_date_code(cell.v);
     if (parts) return formatParts(parts.d, parts.m - 1, parts.y);
   }
 
-  // Support cells parsed as Date objects.
   if (cell.v instanceof Date && !Number.isNaN(cell.v.getTime())) {
     return formatParts(cell.v.getUTCDate(), cell.v.getUTCMonth(), cell.v.getUTCFullYear());
   }
@@ -307,7 +286,7 @@ function parseReportDate(cell) {
 
 function parsePrice(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
-  let text = clean(value).replace(/\s/g, "").replace(/^(?:Rp\.?|IDR)/i, "");
+  let text = clean(value).replace(/\s/g, "").replace(/^(?:Rp\.?|IDR)/i, "").replace(/[.,]-$/, "");
   if (!text) return null;
   if (/^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(text)) {
     text = text.replace(/\./g, "").replace(",", ".");
@@ -353,7 +332,7 @@ function renderDiagnostics(items, summary) {
     tr.appendChild(td); body.appendChild(tr); return;
   }
   const frag = document.createDocumentFragment();
-  items.slice(0,100).forEach(item => {
+  items.slice(0, 100).forEach(item => {
     const tr = document.createElement("tr");
     tr.className = item.valid ? "good" : "bad";
     [item.row, item.b, item.d, item.g, item.result].forEach(v => {
@@ -376,7 +355,6 @@ async function processFile(file) {
     if (typeof XLSX === "undefined") throw new Error("Pustaka xlsx.full.min.js tidak ditemukan. Simpan di folder yang sama dengan index.html.");
     const buffer = await file.arrayBuffer();
     if (token !== tokenCounter) return;
-    // nodim membantu file yang menyimpan rentang worksheet yang keliru.
     const workbook = XLSX.read(buffer, {type:"array", cellNF:true, nodim:true});
     if (!workbook.SheetNames.length) throw new Error("Workbook tidak memiliki worksheet.");
     const sheetName = workbook.SheetNames[0];
@@ -394,8 +372,6 @@ async function processFile(file) {
     const records = [], diagnostics = [];
     let skipped = 0, total = 0, nonEmpty = 0, countB = 0, countD = 0, countG = 0;
 
-    // Cari tanggal laporan di kolom B dari baris paling bawah ke atas.
-    // Tanggal ini akan menjadi kolom pertama di setiap baris output.
     let reportDate = null;
     for (let r = range.e.r; r >= range.s.r; r--) {
       const cell = sheet["B" + (r + 1)];
@@ -411,7 +387,6 @@ async function processFile(file) {
       const b = cellValue(sheet, "B", row), d = cellValue(sheet, "D", row), g = cellValue(sheet, "G", row);
       const rowDate = parseReportDate(sheet["B" + row]);
 
-      // Tanggal di kolom B bukan baris transaksi; jangan dihitung sebagai invalid.
       if (rowDate && clean(d) === "" && clean(g) === "") {
         diagnostics.push({row,b:clean(b),d:clean(d),g:clean(g),result:"↳ Tanggal laporan",valid:true});
         continue;
@@ -424,7 +399,6 @@ async function processFile(file) {
       if (person) countD++;
       if (price !== null) countG++;
 
-      // Kenali header kolom (mis. RERE / INGFO / NILAI), bukan data invalid.
       const header = /^(RERE|MV|KODE\s*MV)$/i.test(clean(b)) &&
                      /^(INGFO|NAMA|NAMA\s*ORANG)$/i.test(clean(d)) &&
                      /^(NILAI|HARGA|PRICE)$/i.test(clean(g));
@@ -434,20 +408,42 @@ async function processFile(file) {
       }
 
       const reasons = [];
-      if (!tl) reasons.push("✕ B: kode MV tidak ditemukan");
-      if (!person) reasons.push("✕ D: butuh Nama/.../angka");
+      if (!tl) reasons.push("✕ B: nomor MV tidak ditemukan");
       if (price === null) reasons.push("✕ G: harga bukan angka yang dikenali");
 
-      const valid = !!tl && !!person && price !== null;
-      diagnostics.push({row,b:clean(b),d:clean(d),g:clean(g),result:valid ? "✓ VALID" : reasons.join(" · "),valid});
+      let personFallback = false;
+      if (!person) {
+        personFallback = true;
+        reasons.push("△ D: format '/' tidak cocok → dikosongkan di output");
+      }
+
+      const valid = !!tl && price !== null;
+      diagnostics.push({
+        row, b:clean(b), d:clean(d), g:clean(g),
+        result: valid ? (personFallback ? "✓ VALID (D kosong)" : "✓ VALID") : reasons.join(" · "),
+        valid
+      });
       if (!valid) { skipped++; continue; }
 
-      records.push({name:person.name, tl:tl.code, price, reference:person.reference, sortKey:tl.sortKey, sourceRow:r});
+      records.push({
+        name: person ? person.name : "",
+        reference: person ? person.reference : "",
+        tl: tl.code,
+        sortNum: tl.sortNum,
+        price,
+        sourceRow: r
+      });
       total += price;
     }
     if (token !== tokenCounter) return;
 
-    records.sort((a,b) => a.sortKey.localeCompare(b.sortKey,"id",{numeric:true,sensitivity:"base"}) || a.sourceRow-b.sourceRow);
+    // Urutkan dari terkecil ke terbesar berdasarkan nilai numerik MV
+    records.sort((a, b) => {
+      if (a.sortNum < b.sortNum) return -1;
+      if (a.sortNum > b.sortNum) return 1;
+      return a.sourceRow - b.sourceRow;
+    });
+
     outputRows = records.map(x => [reportDate || "", x.name, x.tl, rawNumber(x.price), x.reference, "Info TL Pay"]);
     render(outputRows);
     $("validCount").textContent = records.length.toLocaleString("id-ID");
@@ -455,10 +451,14 @@ async function processFile(file) {
     $("totalPrice").textContent = rawNumber(total);
     copyBtn.disabled = outputRows.length === 0;
 
+    if (records.length && !reportDate) {
+      notify("Tanggal laporan tidak ditemukan di kolom B.", "warning", "Tanggal kosong");
+    }
+
     renderDiagnostics(diagnostics,
       `Worksheet: ${sheetName} · Rentang: ${sheet["!ref"] || "tidak tersedia"} · Baris berisi data: ${nonEmpty} · B cocok: ${countB} · D cocok: ${countD} · G cocok: ${countG}. Menampilkan maksimal 100 baris.`
     );
-    if (records.length) status(`Selesai: ${records.length} baris valid, ${skipped} baris data dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}. Data diurutkan berdasarkan kolom B.`, reportDate ? "success" : "error");
+    if (records.length) status(`Selesai: ${records.length} baris valid, ${skipped} baris data dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}. Data diurutkan dari nomor MV terkecil ke terbesar.`, reportDate ? "success" : "error");
     else { const message = `Tidak ada baris valid. Periksa diagnosis kolom B, D, G. Rentang terbaca: ${sheet["!ref"] || "kosong"}.`; status(message, "error"); notify(message, "warning", "Tidak ada data valid"); }
   } catch (err) {
     if (token !== tokenCounter) return;
@@ -467,7 +467,10 @@ async function processFile(file) {
     notify(err.message, "error", "Gagal memproses file");
   }
 }
-fileInput.addEventListener("change", e => processFile(e.target.files[0]));
+fileInput.addEventListener("change", e => {
+  processFile(e.target.files[0]);
+  e.target.value = "";
+});
 dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
 dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
 dropzone.addEventListener("drop", e => {
