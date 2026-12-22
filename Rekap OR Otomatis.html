@@ -124,8 +124,8 @@ tbody tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
     <section class="intro" id="top">
       <div class="intro-copy">
         <p class="eyebrow"><span class="eyebrow-line"></span>SHORTCUTANTO</p>
-        <h1>OR Number<br><span>Extractor.</span></h1>
-        <p class="subtitle">Ambil nomor OR dari kolom D dan pasangkan dengan nilai kolom G pada baris yang sama. Data diurutkan dulu dari terkecil, baru dicek jika ada nomor OR yang loncat.</p>
+        <h1>Rekap Nomor dan<br><span>Nominal OR Otomatis</span></h1>
+        <p class="subtitle">Ambil nomor OR dari Detail Cash Cashier.xlsx. Data diurutkan dulu dari terkecil, baru dicek jika ada nomor OR yang loncat.</p>
         <div class="intro-points">
           <span><span class="check-icon">✓</span> Urut angka dulu, baru deteksi loncatan</span>
           <span><span class="check-icon">✓</span> Format OR123 / OR 00123 didukung</span>
@@ -134,9 +134,9 @@ tbody tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
       </div>
       <aside class="intro-aside" aria-label="Ringkasan pemrosesan">
         <div class="aside-top"><span class="aside-label">WORKFLOW</span><span class="aside-index">01 — 03</span></div>
-        <div class="workflow-line"><span class="workflow-number">01</span><div><strong>Pilih workbook</strong><small>File Excel .xls / .xlsx</small></div></div>
-        <div class="workflow-line"><span class="workflow-number">02</span><div><strong>Urutkan &amp; cek loncat</strong><small>Sisipkan placeholder bila loncat</small></div></div>
-        <div class="workflow-line"><span class="workflow-number">03</span><div><strong>Salin hasil</strong><small>Dua kolom siap ditempel</small></div></div>
+        <div class="workflow-line"><span class="workflow-number">01</span><div><strong>Buka Open Night Audit Report</strong><small>Open Night Audit Report</small></div></div>
+        <div class="workflow-line"><span class="workflow-number">02</span><div><strong>Cari Detail Cash Cashier</strong><small>Klik View dan Export ke .xlsx</small></div></div>
+        <div class="workflow-line"><span class="workflow-number">03</span><div><strong>Masukkan ke Website ini</strong><small>Dan salin ke clipboard, siap paste</small></div></div>
         <div class="aside-foot"><span class="lock-symbol">⌑</span> Pemrosesan dilakukan di browser perangkat ini.</div>
       </aside>
     </section>
@@ -155,7 +155,7 @@ tbody tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
       </div>
       <div class="file-meta" id="fileMeta"><span style="color:var(--teal)">▤</span><span class="fname" id="fileName"></span><small id="fileSize"></small></div>
       <div class="privacy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"></path></svg>File diproses secara lokal. Tidak ada data yang dikirim ke server.</div>
-      <div id="status" class="status" role="status" aria-live="polite"><span class="status-indicator" aria-hidden="true"></span><span class="status-message" id="statusText">Pilih file Excel untuk memulai.</span></div>
+      <div id="status" class="status" role="status" aria-live="polite"><span class="status-indicator" aria-hidden="true"></span><span class="status-message" id="statusText">Letakkan xlsx.full.min.js di folder yang sama untuk mengaktifkan pembacaan Excel offline.</span></div>
     </section>
 
     <section class="panel results-panel" aria-labelledby="resultsTitle">
@@ -478,6 +478,7 @@ tbody tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
   }
 })();
   </script>
+
 
 
 </body></html>
