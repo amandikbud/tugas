@@ -164,7 +164,7 @@ details .diag{margin-bottom:15px}
       <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
+    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
   </section>
 </main>
 <script>
@@ -211,6 +211,19 @@ function cellValue(sheet, col, row) {
   const cell = sheet[`${col}${row}`];
   return cell && cell.v != null ? cell.v : "";
 }
+function toProperName(value) {
+  const text = clean(value).replace(/\s+/g, " ");
+  if (!text) return "";
+  return text.split(" ").map(word => {
+    // Pertahankan tanda hubung bila ada (mis. siti-nur -> Siti-Nur)
+    return word.split("-").map(part => {
+      const stripped = part.replace(/\.+$/, "");
+      if (!stripped) return "";
+      if (stripped.length === 1) return stripped.toUpperCase() + ".";
+      return stripped.charAt(0).toUpperCase() + stripped.slice(1).toLowerCase();
+    }).join("-");
+  }).join(" ");
+}
 function formatRupiahEYD(amount) {
   const num = Number.isFinite(amount) ? amount : 0;
   const sign = num < 0 ? "-" : "";
@@ -250,26 +263,32 @@ function parsePerson(value) {
   const text = clean(value);
   if (!text) return { name: "", reference: "", isAnomaly: true, reason: "kosong" };
 
+  // Jika diawali "/" (mis. "/0000000888"), kosongkan dan tandai
   if (text.startsWith("/")) {
     return { name: "", reference: "", isAnomaly: true, reason: "awalan garis miring" };
   }
 
-  const parts = text.split("/");
+  const parts = text.split("/").map(p => clean(p));
   if (parts.length < 2) {
     return { name: "", reference: "", isAnomaly: true, reason: "tanpa pemisah /" };
   }
 
-  const name = clean(parts.slice(0, -1).join(" / "));
-  const reference = clean(parts[parts.length - 1]);
-  if (!name || !/^\d+$/.test(reference)) {
-    return { name: "", reference: "", isAnomaly: true, reason: "format tidak sesuai" };
+  const reference = parts[parts.length - 1];
+  if (!/^\d+$/.test(reference)) {
+    return { name: "", reference: "", isAnomaly: true, reason: "referensi bukan angka" };
   }
 
-  if (parts.length >= 3 && /^\d+$/.test(clean(parts[1]))) {
-    return { name: "", reference: "", isAnomaly: true, reason: "segmen ganda" };
+  // Format 3+ segmen seperti "Derulo/0000041153/2601" -> nama dari segmen pertama, referensi segmen terakhir
+  const rawName = parts.length >= 3 && /^\d+$/.test(parts[1])
+    ? parts[0]
+    : parts.slice(0, -1).join(" ");
+
+  const properName = toProperName(rawName);
+  if (!properName) {
+    return { name: "", reference: "", isAnomaly: true, reason: "nama kosong" };
   }
 
-  return { name, reference, isAnomaly: false, reason: "" };
+  return { name: properName, reference, isAnomaly: false, reason: "" };
 }
 function parseReportDate(cell) {
   if (!cell || cell.v == null) return null;
