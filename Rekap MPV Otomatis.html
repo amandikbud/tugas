@@ -166,7 +166,7 @@ details .diag{margin-bottom:15px}
       <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Data diurutkan terlebih dahulu sebelum loncatan nomor MV dideteksi dan disisipkan sebagai placeholder. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
+    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Refund DP Key. Data diurutkan terlebih dahulu sebelum loncatan nomor MV dideteksi dan disisipkan sebagai placeholder. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
   </section>
 </main>
 <script>
@@ -631,7 +631,7 @@ async function processFile(file) {
       x.tl,
       x.isPlaceholder ? "" : rawNumber(x.price),
       x.reference,
-      "Info TL Pay"
+      "Refund DP Key"
     ]);
     outputMeta = sortedRecords.map(x => ({
       isAnomalyMV: x.isAnomalyMV,
