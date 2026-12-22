@@ -67,8 +67,10 @@ tbody tr:nth-child(even){background:#f3f6f0}
 tbody tr:hover{background:#e6f1e9}
 tbody tr:last-child td{border-bottom:0}
 td.mv-anomali{background:#ffe5e5!important;color:#a92d2d!important;font-weight:800}
+td.cell-empty-flag{background:#fff8e6!important;color:#8a5600!important;font-style:italic}
 tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
 .badge-flag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fff0cc;color:#8a5600;font-size:10px;font-weight:800;vertical-align:middle}
+.badge-empty{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fde68a;color:#78350f;font-size:9px;font-weight:800;vertical-align:middle}
 .badge-anom{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#ffd8d8;color:#991b1b;font-size:10px;font-weight:800;vertical-align:middle}
 .status{margin-top:13px;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 .success{color:#176b4a}.error{color:#a92d2d}
@@ -162,14 +164,14 @@ details .diag{margin-bottom:15px}
       <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Kode non-MV atau angka tanpa awalan MV yang jaraknya jauh (&gt; 500) diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
+    <p class="foot">Output: tanggal laporan, nama, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
   </section>
 </main>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const fileInput = $("fileInput"), dropzone = $("dropzone"), copyBtn = $("copyBtn");
-const MV_NEAR_THRESHOLD = 500n;
+const MAX_MV_DISTANCE = 500n;
 let outputRows = [], outputMeta = [], tokenCounter = 0;
 
 function status(message, type="") {
@@ -234,33 +236,15 @@ function parseMV(value) {
   const mvMatch = text.match(/^MV\s*(\d+)$/i);
   if (mvMatch) {
     const code = toSixDigits(mvMatch[1]);
-    return { code, sortNum: BigInt(code), hasPrefix: true, isNonCode: false, rawText: text };
+    return { code, sortNum: BigInt(code), isPlainNumber: false, isHardAnomaly: false, rawText: text };
   }
 
   if (/^\d+$/.test(text)) {
     const code = toSixDigits(text);
-    return { code, sortNum: BigInt(code), hasPrefix: false, isNonCode: false, rawText: text };
+    return { code, sortNum: BigInt(code), isPlainNumber: true, isHardAnomaly: false, rawText: text };
   }
 
-  return {
-    code: text,
-    sortNum: null,
-    hasPrefix: false,
-    isNonCode: true,
-    rawText: text
-  };
-}
-function absBigInt(n) {
-  return n < 0n ? -n : n;
-}
-function minDistanceToOthers(target, pool) {
-  let best = null;
-  for (const other of pool) {
-    if (other === target) continue;
-    const d = absBigInt(target - other);
-    if (best === null || d < best) best = d;
-  }
-  return best;
+  return { code: text, sortNum: null, isPlainNumber: false, isHardAnomaly: true, rawText: text };
 }
 function parsePerson(value) {
   const text = clean(value);
@@ -384,7 +368,7 @@ function render(rows, metaList = []) {
         td.className = "mv-anomali";
         const badge = document.createElement("span");
         badge.className = "badge-anom";
-        badge.textContent = meta.anomalyReason || "NON-MV";
+        badge.textContent = "NON-MV";
         td.appendChild(badge);
       }
       if (colIdx === 1 && meta.isAnomalyPerson) {
@@ -394,9 +378,10 @@ function render(rows, metaList = []) {
         td.appendChild(badge);
       }
       if (colIdx === 4 && meta.isAnomalyPerson) {
+        td.className = "cell-empty-flag";
         const badge = document.createElement("span");
-        badge.className = "badge-flag";
-        badge.textContent = "REF KOSONG";
+        badge.className = "badge-empty";
+        badge.textContent = "KOSONG";
         td.appendChild(badge);
       }
       if (colIdx === 0 && meta.isGap) {
@@ -485,7 +470,7 @@ async function processFile(file) {
       nonEmpty++;
 
       const tl = parseMV(b), person = parsePerson(d), price = parsePrice(g);
-      if (tl && !tl.isNonCode) countB++;
+      if (tl && !tl.isHardAnomaly) countB++;
       if (person && !person.isAnomaly) countD++;
       if (price !== null) countG++;
 
@@ -507,7 +492,7 @@ async function processFile(file) {
       }
 
       const diagNotes = [];
-      if (tl.isNonCode) diagNotes.push("⚠ B: kode non-MV (taruh di bawah)");
+      if (tl.isHardAnomaly) diagNotes.push("⚠ B: kode non-MV / anomali (taruh di bawah)");
       if (person.isAnomaly) diagNotes.push(`△ D: ${person.reason} → dikosongkan`);
       diagnostics.push({
         row, b:clean(b), d:clean(d), g:clean(g),
@@ -521,10 +506,9 @@ async function processFile(file) {
         isAnomalyPerson: person.isAnomaly,
         tl: tl.code,
         sortNum: tl.sortNum,
-        hasPrefix: tl.hasPrefix,
-        isNonCode: tl.isNonCode,
-        isAnomalyMV: tl.isNonCode,
-        anomalyReason: tl.isNonCode ? "NON-MV" : "",
+        isPlainNumber: tl.isPlainNumber,
+        isHardAnomaly: tl.isHardAnomaly,
+        isAnomalyMV: tl.isHardAnomaly,
         price,
         sourceRow: r,
         isGap: false
@@ -533,40 +517,44 @@ async function processFile(file) {
     }
     if (token !== tokenCounter) return;
 
-    const prefixedNums = records
-      .filter(x => !x.isNonCode && x.hasPrefix && x.sortNum !== null)
-      .map(x => x.sortNum);
-    const allNumericPool = records
-      .filter(x => !x.isNonCode && x.sortNum !== null)
-      .map(x => x.sortNum);
-    const referencePool = prefixedNums.length ? prefixedNums : allNumericPool;
+    const hardAnomalies = records.filter(x => x.isHardAnomaly || x.sortNum === null);
+    const candidates = records.filter(x => !x.isHardAnomaly && x.sortNum !== null);
 
-    for (const rec of records) {
-      if (rec.isNonCode || rec.sortNum === null) {
-        rec.isAnomalyMV = true;
-        rec.anomalyReason = "NON-MV";
-        continue;
-      }
-      if (!rec.hasPrefix && referencePool.length > 0) {
-        const nearest = minDistanceToOthers(rec.sortNum, referencePool);
-        if (nearest !== null && nearest > MV_NEAR_THRESHOLD) {
-          rec.isAnomalyMV = true;
-          rec.anomalyReason = `JARAK JAUH (${nearest.toString()})`;
-          continue;
-        }
-      }
-      rec.isAnomalyMV = false;
-      rec.anomalyReason = "";
-    }
-
-    const normalRecords = records.filter(x => !x.isAnomalyMV && x.sortNum !== null);
-    const anomalyRecords = records.filter(x => x.isAnomalyMV || x.sortNum === null);
-
-    normalRecords.sort((a, b) => {
+    candidates.sort((a, b) => {
       if (a.sortNum < b.sortNum) return -1;
       if (a.sortNum > b.sortNum) return 1;
       return a.sourceRow - b.sourceRow;
     });
+
+    const absBigInt = v => (v < 0n ? -v : v);
+    const outlierPlain = new Set();
+
+    for (let i = 0; i < candidates.length; i++) {
+      const cur = candidates[i];
+      if (!cur.isPlainNumber) continue;
+
+      const prev = i > 0 ? candidates[i - 1].sortNum : null;
+      const next = i < candidates.length - 1 ? candidates[i + 1].sortNum : null;
+
+      const distPrev = prev !== null ? absBigInt(cur.sortNum - prev) : null;
+      const distNext = next !== null ? absBigInt(next - cur.sortNum) : null;
+
+      const nearestDist =
+        distPrev !== null && distNext !== null
+          ? (distPrev < distNext ? distPrev : distNext)
+          : (distPrev ?? distNext);
+
+      if (nearestDist !== null && nearestDist > MAX_MV_DISTANCE) {
+        outlierPlain.add(cur);
+        cur.isAnomalyMV = true;
+      }
+    }
+
+    const normalRecords = candidates.filter(x => !outlierPlain.has(x));
+    const anomalyRecords = [
+      ...candidates.filter(x => outlierPlain.has(x)),
+      ...hardAnomalies
+    ];
 
     const gaps = [];
     for (let i = 1; i < normalRecords.length; i++) {
@@ -584,7 +572,6 @@ async function processFile(file) {
     outputRows = sortedRecords.map(x => [reportDate || "", x.name, x.tl, rawNumber(x.price), x.reference, "Info TL Pay"]);
     outputMeta = sortedRecords.map(x => ({
       isAnomalyMV: x.isAnomalyMV,
-      anomalyReason: x.anomalyReason,
       isAnomalyPerson: x.isAnomalyPerson,
       isGap: x.isGap
     }));
@@ -611,7 +598,7 @@ async function processFile(file) {
     );
     if (sortedRecords.length) {
       status(
-        `Selesai: ${sortedRecords.length} baris diproses (${anomalyRecords.length} kode non-MV/jarak jauh di bawah, ${gaps.length} loncatan MV), ${skipped} baris dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}.`,
+        `Selesai: ${sortedRecords.length} baris diproses (${anomalyRecords.length} kode non-MV/outlier di bawah, ${gaps.length} loncatan MV), ${skipped} baris dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}.`,
         reportDate ? "success" : "error"
       );
     } else {
