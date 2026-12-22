@@ -4,7 +4,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142b3b">
-<meta name="description" content="Pemroses data DCR offline dengan output per profesi dan penanda nomor terlewat.">
+<meta name="description" content="Pemroses data DCR offline dengan output per outlet dan penanda nomor terlewat.">
 <title>Rekap Outlet Otomatis</title>
 <style>
 /* Offline mode: use locally installed system fonts; no Google Fonts request. */
@@ -296,7 +296,7 @@ body{padding-top:44px}
     <section class="panel results" id="resultsPanel" aria-labelledby="resultTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 02</span><h2 id="resultTitle">Output Per Outlet</h2><p class="panel-description">Periksa baris bertanda merah sebelum menyalin hasil ke Excel.</p></div><span class="step-badge">02 <span>/ 02</span></span></div>
       <div class="stats"><div class="stat"><span class="stat-label">BARIS DATA</span><strong id="rowCount">—</strong><span class="stat-foot">Baris Ditemukan</span></div><div class="stat"><span class="stat-label">NOMOR TERLEWAT</span><strong id="gapCount">—</strong><span class="stat-foot">Placeholder Bill Kosong Dibuat</span></div><div class="stat"><span class="stat-label">OUTPUT TERPISAH</span><strong id="groupCount">—</strong><span class="stat-foot">Jumlah Outlet</span></div></div>
       <div class="legend"><span><i class="legend-red"></i>Nomor Bill Sistem Terlewat</span><span><i class="legend-cell"></i>Document No Kosong</span><span class="status-label">Status: <strong id="statusLegend">lokal</strong></span></div>
-      <div id="outputs" class="outputs"><div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan profesi.</div></div>
+      <div id="outputs" class="outputs"><div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan outlet.</div></div>
       <p class="hint"><span class="hint-icon" aria-hidden="true">i</span><span>Placeholder nomor yang terlewat ditandai merah. Untuk Miscellaneous, hanya mereka Charge non-kamar. Jika ada nomor Bill Sistem Terlewat, ditulis ROOM CHARGE.</span></p>
     </section>
     
@@ -328,7 +328,7 @@ body{padding-top:44px}
   function clearFile() {
     selectedFile = null; processedGroups = []; fileInput.value = ''; fileInfo.hidden = true; dropzone.hidden = false; processButton.disabled = true;
     $('rowCount').textContent = '—'; $('gapCount').textContent = '—'; $('groupCount').textContent = '—'; setStatus('Menunggu file');
-    outputs.innerHTML = '<div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan profesi.</div>';
+    outputs.innerHTML = '<div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan outlet.</div>';
   }
   function parseCSV(text) {
     const rows = []; let row = [], field = '', quoted = false;
@@ -368,7 +368,7 @@ body{padding-top:44px}
     const code = match ? match[1] : 'LAINNYA'; let name = match ? match[2] : raw;
     name = name.replace(/^[-–—.\s]+/, '').trim();
     if (/^maling$/i.test(name)) name = 'MALINGERS'; else name = name.toLocaleUpperCase('id-ID');
-    return { code, name, label: code === 'LAINNYA' ? name || 'PROFESI TANPA NAMA' : `${code} — ${name}` };
+    return { code, name, label: code === 'LAINNYA' ? name || 'OUTLET TANPA NAMA' : `${code} — ${name}` };
   }
   function digits(value) { return String(value ?? '').replace(/\D/g, ''); }
   function normalizedAN(value) {
@@ -390,7 +390,7 @@ body{padding-top:44px}
   const amountColumns = [42,43,44,45,46,47,48,49,51,52]; // AQ-BA, excluding AY
   function breakdown(row, professionCode) {
     const items = [];
-    // Aturan CASH hanya berlaku untuk kelompok gabungan profesi 28, 30, dan 32.
+    // Aturan CASH hanya berlaku untuk kelompok gabungan outlet 28, 30, dan 32.
     const kesProfessions = new Set(['28','30','32']);
     const code = String(professionCode);
     for (let i = 0; i < descriptionColumns.length; i++) {
@@ -400,7 +400,7 @@ body{padding-top:44px}
       if (!rawAmount || value <= 0) continue;
       let label = rawLabel.trim();
       // AX adalah kolom nominal ke-8 pada kelompok breakdown (kolom U adalah keterangannya).
-      // Ubah keterangannya menjadi CASH hanya untuk profesi 28, 30, dan 32.
+      // Ubah keterangannya menjadi CASH hanya untuk outlet 28, 30, dan 32.
       if (amountColumns[i] === 49 && kesProfessions.has(code)) {
         label = 'CASH';
       } else {
@@ -451,7 +451,7 @@ body{padding-top:44px}
     const groupMap = new Map(); let totalGaps = 0;
     const combinedProfessions = professions.filter(p => combinedCodes.has(p.code));
     if (combinedProfessions.length) {
-      const group = {key:'COMBINED_10_12_14_18',title:'Profesi 10, 12, 14, dan 18',subtitle:'Dikelompokkan per hari; urutan profesi dalam setiap hari: 10, 12, 14, 18',rows:[],dataCount:0,missingAO:0,gaps:0};
+      const group = {key:'COMBINED_10_12_14_18',title:'Outlet 10, 12, 14, dan 18',subtitle:'Dikelompokkan per hari; urutan outlet dalam setiap hari: 10, 12, 14, 18',rows:[],dataCount:0,missingAO:0,gaps:0};
       const dayMap = new Map();
       for (const prof of combinedProfessions) {
         prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
@@ -485,7 +485,7 @@ body{padding-top:44px}
     for (const prof of professions) {
       if (combinedCodes.has(prof.code) || combinedAOCodes.has(prof.code)) continue;
       prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
-      const group={key:prof.key,title:prof.label,subtitle:'Output khusus untuk profesi ini; AN diurutkan menaik',rows:[],dataCount:0,missingAO:0,gaps:0};
+      const group={key:prof.key,title:prof.label,subtitle:'Output khusus untuk outlet ini; AN diurutkan menaik',rows:[],dataCount:0,missingAO:0,gaps:0};
       let previous=null;
       for (const record of prof.records) {
         if (record.anNumeric == null) { group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++; continue; }
@@ -497,10 +497,10 @@ body{padding-top:44px}
       }
       groupMap.set(group.key,group);
     }
-    // Profesi 28, 30, dan 32 digabung menjadi satu output, dengan urutan AO menaik.
+    // Outlet 28, 30, dan 32 digabung menjadi satu output, dengan urutan AO menaik.
     const aoProfessions = professions.filter(p => combinedAOCodes.has(p.code));
     if (aoProfessions.length) {
-      const group = {key:'COMBINED_28_30_32',title:'Profesi 28, 30, dan 32',subtitle:'Satu output gabungan; diurutkan berdasarkan AO dan placeholder hanya untuk AO yang terlewat',rows:[],dataCount:0,missingAO:0,gaps:0,code:'COMBINED_28_30_32'};
+      const group = {key:'COMBINED_28_30_32',title:'Outlet 28, 30, dan 32',subtitle:'Satu output gabungan; diurutkan berdasarkan AO dan placeholder hanya untuk AO yang terlewat',rows:[],dataCount:0,missingAO:0,gaps:0,code:'COMBINED_28_30_32'};
       const dayMap = new Map();
       for (const prof of aoProfessions) for (const record of prof.records) {
         const dayKey = record.date || `__TANPA_TANGGAL_${record.sourceIndex}`;
@@ -545,7 +545,7 @@ body{padding-top:44px}
       const section=document.createElement('section'); section.className='output-card';
       const flags=`${group.gaps?`<span class="mini-alert">${group.gaps} nomor terlewat</span>`:''}${group.missingAO?`<span class="mini-alert">${group.missingAO} AO kosong</span>`:''}`;
       const isCombinedAO=group.key==='COMBINED_28_30_32';
-      const headers=isCombinedAO?['Tanggal','Profesi','AN','AO','','','Nominal AP']:['Tanggal','Profesi','AN','AO','','','Nominal AP','Keterangan breakdown'];
+      const headers=isCombinedAO?['Tanggal','Outlet','AN','AO','','','Nominal AP']:['Tanggal','Outlet','AN','AO','','','Nominal AP','Keterangan breakdown'];
       const rowsHTML=group.rows.map(row=>{
         const cells=[...row.cells]; if(isCombinedAO) cells.length=headers.length; while(cells.length<headers.length) cells.push('');
         const rowClass=row.type==='gap'?' class="gap-row"':'';
@@ -560,14 +560,14 @@ body{padding-top:44px}
           return `<td${cls?` class="${cls}"`:''}${title?` title="${title}"`:''}>${value===''?'&nbsp;':escapeHTML(value)}</td>`;
         }).join('')}</tr>`;
       }).join('');
-      section.innerHTML=`<div class="output-card-head"><div class="output-title-wrap"><span class="output-index">${String(index+1).padStart(2,'0')}</span><div><h4>${escapeHTML(group.title)}</h4><p>${group.dataCount.toLocaleString('id-ID')} baris data · AN terurut menaik per profesi${isCombinedAO?' · urutan berdasarkan AO, tanpa breakdown':' · urutan breakdown berdasarkan nominal terbesar'}</p></div></div><div class="output-flags">${flags}</div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div><div class="output-card-actions"><button class="secondary-button copy-group" type="button" data-key="${escapeHTML(group.key)}">Salin output ini</button><button class="text-button download-group" type="button" data-key="${escapeHTML(group.key)}">Unduh TXT ↘</button><span>${group.gaps} nomor AN terlewat</span></div>`;
+      section.innerHTML=`<div class="output-card-head"><div class="output-title-wrap"><span class="output-index">${String(index+1).padStart(2,'0')}</span><div><h4>${escapeHTML(group.title)}</h4><p>${group.dataCount.toLocaleString('id-ID')} baris data · AN terurut menaik per outlet${isCombinedAO?' · urutan berdasarkan AO, tanpa breakdown':' · urutan breakdown berdasarkan nominal terbesar'}</p></div></div><div class="output-flags">${flags}</div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div><div class="output-card-actions"><button class="secondary-button copy-group" type="button" data-key="${escapeHTML(group.key)}">Salin output ini</button><button class="text-button download-group" type="button" data-key="${escapeHTML(group.key)}">Unduh TXT ↘</button><span>${group.gaps} nomor AN terlewat</span></div>`;
       outputs.appendChild(section);
     });
     outputs.querySelectorAll('.copy-group').forEach(b=>b.addEventListener('click',()=>copyGroup(b.dataset.key)));
     outputs.querySelectorAll('.download-group').forEach(b=>b.addEventListener('click',()=>downloadGroup(b.dataset.key)));
   }
   function findGroup(key){return processedGroups.find(g=>g.key===key);}
-  // Format salin/unduh khusus per profesi; pratinjau tetap menggunakan 8 kolom.
+  // Format salin/unduh khusus per outlet; pratinjau tetap menggunakan 8 kolom.
   function groupCode(group){ return String(group.code ?? group.key.split('::')[0]); }
   function rowsForExport(group){
     const code=groupCode(group);
