@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
+<!-- saved from url=(0014)about:internet -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Excel Data Extractor — Offline</title>
 <!-- Letakkan xlsx.full.min.js di folder yang sama dengan file ini. -->
-<script src="./xlsx.full.min.js"></script>
+<script src="./CLT_files/xlsx.full.min.js.download"></script>
 <style>
 :root{
   color-scheme:light;
@@ -116,15 +116,15 @@ details .diag{margin-bottom:15px}
 <body>
 <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 <main>
-  <div class="eyebrow">Spreadsheet utility / 01</div>
-  <h1>Excel Data Extractor</h1>
-  <p class="lead">Ambil tanggal, nama, nomor MV, harga mentah, dan nomor referensi. Pilih file dan hasil langsung diproses. Seluruh data tetap berada di perangkatmu.</p>
-  <span class="pill">● MODE OFFLINE</span>
+  <div class="eyebrow">Shortcutanto</div>
+  <h1>Rekap Multi Purpose Voucher Otomatis</h1>
+  <p class="lead">Ambil Tanggal, Nama Tamu, Nomor MPV, Nomor Kamar Otomatis. Buka Open Night Audit Report -&gt; Daily Refund List -&gt; View -&gt; Export ke .xlsx</p>
+  
   <section class="panel">
     <label id="dropzone" class="drop" for="fileInput">
       <div style="font-size:34px;margin-bottom:10px">▤</div>
       <strong>Pilih atau jatuhkan file Excel di sini</strong>
-      <small>Mendukung .xls dan .xlsx · Pemrosesan otomatis</small>
+      <small>Mendukung .xls dan .xlsx</small>
     </label>
     <input id="fileInput" type="file" accept=".xls,.xlsx">
     <div id="fileInfo" class="muted">Belum ada file yang dipilih.</div>
@@ -135,13 +135,13 @@ details .diag{margin-bottom:15px}
       <div class="stat"><span>Total harga</span><strong id="totalPrice">Rp0</strong></div>
     </div>
 
-    <div class="date-warning" role="note">⚠ <b>Peringatan format tanggal:</b> setelah ditempel, tampilan tanggal dapat berubah mengikuti format sel tujuan di Excel (misalnya General, Date, Accounting, atau Custom). Jika ingin tampilan tetap seperti <b>10 November 2026</b>, format sel tujuan sebagai <b>Text</b> sebelum paste, atau periksa kembali format tanggal setelah ditempel.</div>
+    <div class="date-warning" role="note">⚠ <b>Peringatan:</b> setelah ditempel, tampilan tanggal dapat berubah mengikuti format sel tujuan di Excel (misalnya General, Date, Accounting, atau Custom). Jika ingin tampilan tetap seperti <b>10 November 2026</b>, format sel tujuan sebagai <b>Text</b> sebelum paste, atau periksa kembali format tanggal setelah ditempel.</div>
 
     <div id="gapAlert" class="alert-gap" role="alert"></div>
 
     <div class="toolbar">
       <h2>Hasil ekstraksi</h2>
-      <button id="copyBtn" class="primary" disabled>Salin ke Clipboard</button>
+      <button id="copyBtn" class="primary" disabled="">Salin ke Clipboard</button>
     </div>
     <div class="tablewrap">
       <table>
@@ -151,7 +151,7 @@ details .diag{margin-bottom:15px}
     </div>
     <div id="status" class="status" role="status" aria-live="polite">Menunggu file Excel.</div>
 
-    <details open>
+    <details open="">
       <summary>⌕ Peta pembacaan dan diagnosis sumber</summary>
       <div class="legend">
         <span>● B → Nomor MV</span><span>● D → Nama / nomor</span><span>● G → Harga</span><span class="off">○ Kolom lain diabaikan</span>
@@ -163,10 +163,10 @@ details .diag{margin-bottom:15px}
           <tbody id="diagnosticBody"><tr><td colspan="5">Belum ada data.</td></tr></tbody>
         </table>
       </div>
-      <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
+      <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Refund DP Key. Data diurutkan terlebih dahulu sebelum loncatan nomor MV dideteksi dan disisipkan sebagai placeholder. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
+    <p class="foot"><b>@mrhuwaidi</b></p>
   </section>
 </main>
 <script>
@@ -715,5 +715,6 @@ copyBtn.addEventListener("click", async () => {
   }
 });
 </script>
-</body>
-</html>
+
+
+</body></html>
