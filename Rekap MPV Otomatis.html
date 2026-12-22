@@ -68,10 +68,12 @@ tbody tr:hover{background:#e6f1e9}
 tbody tr:last-child td{border-bottom:0}
 td.mv-anomali{background:#ffe5e5!important;color:#a92d2d!important;font-weight:800}
 td.cell-empty-flag{background:#fff8e6!important;color:#8a5600!important;font-style:italic}
+tr.row-placeholder td{background:#fff5db!important;color:#7a4f04!important}
 tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
 .badge-flag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fff0cc;color:#8a5600;font-size:10px;font-weight:800;vertical-align:middle}
 .badge-empty{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fde68a;color:#78350f;font-size:9px;font-weight:800;vertical-align:middle}
 .badge-anom{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#ffd8d8;color:#991b1b;font-size:10px;font-weight:800;vertical-align:middle}
+.badge-placeholder{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#f5d08a;color:#663c00;font-size:9px;font-weight:800;vertical-align:middle}
 .status{margin-top:13px;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 .success{color:#176b4a}.error{color:#a92d2d}
 .toast-stack{position:fixed;top:14px;left:14px;z-index:9999;width:min(420px,calc(100vw - 28px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
@@ -164,7 +166,7 @@ details .diag{margin-bottom:15px}
       <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data. Header seperti RERE / INGFO / NILAI akan dikenali sebagai header dan dilewati.</p>
     </details>
 
-    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
+    <p class="foot">Output: tanggal laporan, nama proper, nomor MV (6 digit), harga, nomor referensi, lalu Info TL Pay. Data diurutkan terlebih dahulu sebelum loncatan nomor MV dideteksi dan disisipkan sebagai placeholder. Kode non-MV/outlier diletakkan di paling bawah dan diberi warna merah. Format rupiah mengikuti kaidah EYD/PUEBI (mis. <b>Rp125.000</b>).</p>
   </section>
 </main>
 <script>
@@ -172,6 +174,7 @@ details .diag{margin-bottom:15px}
 const $ = id => document.getElementById(id);
 const fileInput = $("fileInput"), dropzone = $("dropzone"), copyBtn = $("copyBtn");
 const MAX_MV_DISTANCE = 500n;
+const MAX_PLACEHOLDER_SPAN = 200n;
 let outputRows = [], outputMeta = [], tokenCounter = 0;
 
 function status(message, type="") {
@@ -215,7 +218,6 @@ function toProperName(value) {
   const text = clean(value).replace(/\s+/g, " ");
   if (!text) return "";
   return text.split(" ").map(word => {
-    // Pertahankan tanda hubung bila ada (mis. siti-nur -> Siti-Nur)
     return word.split("-").map(part => {
       const stripped = part.replace(/\.+$/, "");
       if (!stripped) return "";
@@ -263,7 +265,6 @@ function parsePerson(value) {
   const text = clean(value);
   if (!text) return { name: "", reference: "", isAnomaly: true, reason: "kosong" };
 
-  // Jika diawali "/" (mis. "/0000000888"), kosongkan dan tandai
   if (text.startsWith("/")) {
     return { name: "", reference: "", isAnomaly: true, reason: "awalan garis miring" };
   }
@@ -278,7 +279,6 @@ function parsePerson(value) {
     return { name: "", reference: "", isAnomaly: true, reason: "referensi bukan angka" };
   }
 
-  // Format 3+ segmen seperti "Derulo/0000041153/2601" -> nama dari segmen pertama, referensi segmen terakhir
   const rawName = parts.length >= 3 && /^\d+$/.test(parts[1])
     ? parts[0]
     : parts.slice(0, -1).join(" ");
@@ -379,31 +379,38 @@ function render(rows, metaList = []) {
   rows.forEach((row, idx) => {
     const meta = metaList[idx] || {};
     const tr = document.createElement("tr");
+    if (meta.isPlaceholder) tr.className = "row-placeholder";
     if (meta.isGap) tr.className = "row-gap";
     row.forEach((v, colIdx) => {
       const td = document.createElement("td");
       td.textContent = String(v);
-      if (colIdx === 2 && meta.isAnomalyMV) {
+      if (meta.isPlaceholder && colIdx === 2) {
+        const badge = document.createElement("span");
+        badge.className = "badge-placeholder";
+        badge.textContent = "PLACEHOLDER";
+        td.appendChild(badge);
+      }
+      if (!meta.isPlaceholder && colIdx === 2 && meta.isAnomalyMV) {
         td.className = "mv-anomali";
         const badge = document.createElement("span");
         badge.className = "badge-anom";
         badge.textContent = "NON-MV";
         td.appendChild(badge);
       }
-      if (colIdx === 1 && meta.isAnomalyPerson) {
+      if (!meta.isPlaceholder && colIdx === 1 && meta.isAnomalyPerson) {
         const badge = document.createElement("span");
         badge.className = "badge-flag";
         badge.textContent = "D DIKOSONGKAN";
         td.appendChild(badge);
       }
-      if (colIdx === 4 && meta.isAnomalyPerson) {
+      if (!meta.isPlaceholder && colIdx === 4 && meta.isAnomalyPerson) {
         td.className = "cell-empty-flag";
         const badge = document.createElement("span");
         badge.className = "badge-empty";
         badge.textContent = "KOSONG";
         td.appendChild(badge);
       }
-      if (colIdx === 0 && meta.isGap) {
+      if (!meta.isPlaceholder && colIdx === 0 && meta.isGap) {
         const badge = document.createElement("span");
         badge.className = "badge-flag";
         badge.textContent = "LONCAT";
@@ -530,30 +537,33 @@ async function processFile(file) {
         isAnomalyMV: tl.isHardAnomaly,
         price,
         sourceRow: r,
-        isGap: false
+        isGap: false,
+        isPlaceholder: false
       });
       total += price;
     }
     if (token !== tokenCounter) return;
 
+    // 1. Urutkan dulu seluruh kandidat MV numerik dari terkecil ke terbesar.
     const hardAnomalies = records.filter(x => x.isHardAnomaly || x.sortNum === null);
-    const candidates = records.filter(x => !x.isHardAnomaly && x.sortNum !== null);
+    const orderedCandidates = records
+      .filter(x => !x.isHardAnomaly && x.sortNum !== null)
+      .sort((a, b) => {
+        if (a.sortNum < b.sortNum) return -1;
+        if (a.sortNum > b.sortNum) return 1;
+        return a.sourceRow - b.sourceRow;
+      });
 
-    candidates.sort((a, b) => {
-      if (a.sortNum < b.sortNum) return -1;
-      if (a.sortNum > b.sortNum) return 1;
-      return a.sourceRow - b.sourceRow;
-    });
-
+    // 2. Cek outlier angka murni di urutan yang sudah tersortir.
     const absBigInt = v => (v < 0n ? -v : v);
     const outlierPlain = new Set();
 
-    for (let i = 0; i < candidates.length; i++) {
-      const cur = candidates[i];
+    for (let i = 0; i < orderedCandidates.length; i++) {
+      const cur = orderedCandidates[i];
       if (!cur.isPlainNumber) continue;
 
-      const prev = i > 0 ? candidates[i - 1].sortNum : null;
-      const next = i < candidates.length - 1 ? candidates[i + 1].sortNum : null;
+      const prev = i > 0 ? orderedCandidates[i - 1].sortNum : null;
+      const next = i < orderedCandidates.length - 1 ? orderedCandidates[i + 1].sortNum : null;
 
       const distPrev = prev !== null ? absBigInt(cur.sortNum - prev) : null;
       const distNext = next !== null ? absBigInt(next - cur.sortNum) : null;
@@ -569,43 +579,78 @@ async function processFile(file) {
       }
     }
 
-    const normalRecords = candidates.filter(x => !outlierPlain.has(x));
+    const normalRecords = orderedCandidates.filter(x => !outlierPlain.has(x));
     const anomalyRecords = [
-      ...candidates.filter(x => outlierPlain.has(x)),
+      ...orderedCandidates.filter(x => outlierPlain.has(x)),
       ...hardAnomalies
     ];
 
+    // 3. Baru deteksi loncatan pada hasil yang sudah terurut & sisipkan placeholder.
     const gaps = [];
-    for (let i = 1; i < normalRecords.length; i++) {
-      const prev = normalRecords[i - 1].sortNum;
-      const curr = normalRecords[i].sortNum;
-      const diff = curr - prev;
-      if (diff > 1n) {
-        normalRecords[i].isGap = true;
-        gaps.push(`${normalRecords[i - 1].tl} → ${normalRecords[i].tl} (selisih ${diff.toString()})`);
+    const expandedNormal = [];
+    let placeholderCount = 0;
+
+    for (let i = 0; i < normalRecords.length; i++) {
+      const cur = normalRecords[i];
+      if (i > 0) {
+        const prev = normalRecords[i - 1].sortNum;
+        const diff = cur.sortNum - prev;
+        if (diff > 1n) {
+          cur.isGap = true;
+          gaps.push(`${normalRecords[i - 1].tl} → ${cur.tl} (selisih ${diff.toString()})`);
+
+          const missingCount = diff - 1n;
+          const toInsert = missingCount > MAX_PLACEHOLDER_SPAN ? MAX_PLACEHOLDER_SPAN : missingCount;
+          for (let step = 1n; step <= toInsert; step++) {
+            const missingNum = prev + step;
+            const missingCode = toSixDigits(missingNum.toString());
+            expandedNormal.push({
+              name: "",
+              reference: "",
+              isAnomalyPerson: false,
+              tl: missingCode,
+              sortNum: missingNum,
+              isAnomalyMV: false,
+              price: null,
+              sourceRow: -1,
+              isGap: false,
+              isPlaceholder: true
+            });
+            placeholderCount++;
+          }
+        }
       }
+      expandedNormal.push(cur);
     }
 
-    const sortedRecords = [...normalRecords, ...anomalyRecords];
+    const sortedRecords = [...expandedNormal, ...anomalyRecords];
 
-    outputRows = sortedRecords.map(x => [reportDate || "", x.name, x.tl, rawNumber(x.price), x.reference, "Info TL Pay"]);
+    outputRows = sortedRecords.map(x => [
+      reportDate || "",
+      x.name,
+      x.tl,
+      x.isPlaceholder ? "" : rawNumber(x.price),
+      x.reference,
+      "Info TL Pay"
+    ]);
     outputMeta = sortedRecords.map(x => ({
       isAnomalyMV: x.isAnomalyMV,
       isAnomalyPerson: x.isAnomalyPerson,
-      isGap: x.isGap
+      isGap: x.isGap,
+      isPlaceholder: x.isPlaceholder
     }));
 
     render(outputRows, outputMeta);
-    $("validCount").textContent = sortedRecords.length.toLocaleString("id-ID");
+    $("validCount").textContent = normalRecords.length.toLocaleString("id-ID");
     $("skippedCount").textContent = skipped.toLocaleString("id-ID");
     $("totalPrice").textContent = formatRupiahEYD(total);
     copyBtn.disabled = outputRows.length === 0;
 
     if (gaps.length) {
       const gapEl = $("gapAlert");
-      gapEl.innerHTML = `<b>⚠ Terdeteksi loncatan nomor MV (${gaps.length}):</b> ${gaps.slice(0, 8).join(", ")}${gaps.length > 8 ? ", ..." : ""}.`;
+      gapEl.innerHTML = `<b>⚠ Terdeteksi loncatan nomor MV (${gaps.length}):</b> ${gaps.slice(0, 8).join(", ")}${gaps.length > 8 ? ", ..." : ""} · <b>${placeholderCount} placeholder</b> disisipkan.`;
       gapEl.style.display = "block";
-      notify(`Terdeteksi ${gaps.length} loncatan nomor MV.`, "warning", "Nomor MV tidak urut");
+      notify(`Terdeteksi ${gaps.length} loncatan MV (${placeholderCount} placeholder).`, "warning", "Nomor MV tidak urut");
     }
 
     if (sortedRecords.length && !reportDate) {
@@ -617,7 +662,7 @@ async function processFile(file) {
     );
     if (sortedRecords.length) {
       status(
-        `Selesai: ${sortedRecords.length} baris diproses (${anomalyRecords.length} kode non-MV/outlier di bawah, ${gaps.length} loncatan MV), ${skipped} baris dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}.`,
+        `Selesai: ${normalRecords.length} baris valid, ${placeholderCount} placeholder loncatan, ${anomalyRecords.length} kode non-MV/outlier di bawah, ${skipped} baris dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}.`,
         reportDate ? "success" : "error"
       );
     } else {
