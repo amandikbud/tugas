@@ -1,11 +1,11 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142b3b">
 <meta name="description" content="Pemroses data DCR offline dengan output per profesi dan penanda nomor terlewat.">
-<title>DCR Cleaner — Data Processor</title>
+<title>Rekap Outlet Otomatis</title>
 <style>
 /* Offline mode: use locally installed system fonts; no Google Fonts request. */
 :root{color-scheme:light;--ink:#172c3a;--ink-soft:#344c5a;--muted:#617582;--muted-2:#788b96;--line:#dce5e9;--line-strong:#c8d6dc;--paper:#fff;--canvas:#f3f6f7;--navy:#142b3b;--navy-2:#1e4052;--teal:#147d78;--teal-dark:#0c625e;--teal-soft:#e8f4f2;--gold:#c8a66b;--success:#176b4a;--success-bg:#eaf6ef;--danger:#a92d2d;--danger-bg:#fff0ee;--shadow:0 12px 34px rgba(22,49,63,.055)}
@@ -277,31 +277,31 @@ body{padding-top:44px}
 </style>
 </head>
 <body>
-  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+  <a class="skip-link" href="https://amandikbud.github.io/tugas/Rekap%20Outlet.html#mainContent">Lewati ke konten utama</a>
   <header class="topbar"><div class="topbar-inner">
-    <a class="brand" href="#top" aria-label="DCR Cleaner — kembali ke atas"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-copy"><strong>DCR <span>CLEANER</span></strong><small>DAILY RECEIVING RECORD</small></span></a>
-    <div class="topbar-meta"><span class="status-dot"></span><span>PEMROSESAN LOKAL</span><span class="meta-divider"></span><span>OFFLINE READY</span></div>
+    <a class="brand" href="https://amandikbud.github.io/tugas/Rekap%20Outlet.html#top" aria-label="DCR Cleaner — kembali ke atas"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-copy"><strong>REKAP OUTLET OTOMATIS</strong><small>SHORTCUTANTO</small></span></a>
+    
   </div></header>
   <main class="app" id="mainContent">
     <section class="intro" id="top">
-      <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-line"></span> DAILY RECEIVING RECORD · DATA UTILITY</p><h1>DCR Data<br><span>Processor</span></h1><p class="subtitle">Rapikan data DCR, periksa nomor yang terlewat, lalu siapkan output berdasarkan kelompok profesi untuk langsung disalin ke Excel.</p><div class="intro-points"><span><span class="check-icon">✓</span> Urutkan nomor otomatis</span><span><span class="check-icon">✓</span> Breakdown nominal</span><span><span class="check-icon">✓</span> File asli tetap aman</span></div></div>
-      <aside class="intro-aside" aria-label="Ringkasan alur"><div class="aside-top"><span class="aside-label">WORKFLOW</span><span class="aside-index">01 — 03</span></div><div class="workflow-line"><span class="workflow-number">01</span><div><strong>Unggah CSV</strong><small>Pilih laporan DCR</small></div></div><div class="workflow-line"><span class="workflow-number">02</span><div><strong>Periksa data</strong><small>AN, AO, AP &amp; breakdown</small></div></div><div class="workflow-line"><span class="workflow-number">03</span><div><strong>Salin output</strong><small>Siap ditempel ke Excel</small></div></div><div class="aside-foot"><span class="lock-symbol">⌑</span> Data diproses di browser perangkat ini.</div></aside>
+      <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-line"></span>SHORTCUTANTO</p><h1>Rekap Outlet<br><span>Otomatis</span></h1><p class="subtitle">Rekap FB, Rhythm, Spa, Laundry, dan Miscellaneous Charge (mengecualikan MC kamar). Kode Tidak bisa mendeteksi bill Entertainment/House/Complimentary jika transaksi tersebut adalah transaksi pertama kasir shift pagi/transaksi terakhir kasir shift siang.</p><div class="intro-points"><span><span class="check-icon">✓</span> Urutkan nomor otomatis</span><span><span class="check-icon">✓</span> Breakdown nominal</span><span><span class="check-icon">✓</span> File asli tetap aman</span></div></div>
+      <aside class="intro-aside" aria-label="Ringkasan alur"><div class="aside-top"><span class="aside-label">WORKFLOW</span><span class="aside-index">01 — 03</span></div><div class="workflow-line"><span class="workflow-number">01</span><div><strong>Buka Daily Casher Record</strong><small>Pilih Outlet dan Kasir</small></div></div><div class="workflow-line"><span class="workflow-number">02</span><div><strong>Print dan Export ke .csv</strong><small>Tak Antemi Lek Export .xlsx</small></div></div><div class="workflow-line"><span class="workflow-number">03</span><div><strong>Upload Ke Sini</strong><small>Tinggal Copas</small></div></div></aside>
     </section>
     <section class="panel upload-panel" aria-labelledby="uploadTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 01</span><h2 id="uploadTitle">Pilih file sumber</h2><p class="panel-description">Semua jenis file dapat dipilih, tetapi hanya file CSV yang akan diproses.</p></div><span class="step-badge">01 <span>/ 02</span></span></div>
-      <label class="drop-zone" id="dropzone" for="fileInput" tabindex="0" role="button" aria-label="Pilih atau seret file CSV ke area ini"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>Tarik dan letakkan file di sini</strong><span class="drop-subtext">atau <span class="browse-text">telusuri file</span> dari perangkat</span><span class="file-types"><span class="file-badge">CSV</span><span class="file-badge">XLS</span><span class="file-badge">XLSX</span> Hanya CSV yang dapat diproses · lokal</span><input id="fileInput" type="file" accept="*/*"></label>
-      <div class="selected-file" id="fileInfo" hidden><span class="file-icon">CSV</span><div class="file-meta"><strong id="fileName"></strong><small id="fileSize"></small></div><button id="removeFile" class="button secondary" type="button" aria-label="Hapus file">Hapus ×</button></div>
-      <div class="upload-actions"><button class="button primary" id="processButton" type="button" disabled><span>Proses data</span><span aria-hidden="true">→</span></button><span class="action-note">File sumber tidak diubah</span></div>
+      <label class="drop-zone" id="dropzone" for="fileInput" tabindex="0" role="button" aria-label="Pilih atau seret file CSV ke area ini"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><strong>Tarik dan letakkan file di sini</strong><span class="drop-subtext">atau <span class="browse-text">telusuri file</span> dari perangkat</span><span class="file-types"><span class="file-badge">CSV</span> Hanya CSV yang dapat diproses · lokal</span><input id="fileInput" type="file" accept="*/*"></label>
+      <div class="selected-file" id="fileInfo" hidden=""><span class="file-icon">CSV</span><div class="file-meta"><strong id="fileName"></strong><small id="fileSize"></small></div><button id="removeFile" class="button secondary" type="button" aria-label="Hapus file">Hapus ×</button></div>
+      <div class="upload-actions"><button class="button primary" id="processButton" type="button" disabled=""><span>Proses data</span><span aria-hidden="true">→</span></button><span class="action-note">File sumber tidak diubah</span></div>
       <div class="status" role="status" aria-live="polite"><span class="status-indicator" aria-hidden="true"></span><span class="status-message" id="statusText">Menunggu file</span></div>
     </section>
-    <section class="panel results" id="resultsPanel" aria-labelledby="resultTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 02</span><h2 id="resultTitle">Output per kelompok profesi</h2><p class="panel-description">Periksa baris bertanda merah sebelum menyalin hasil ke Excel.</p></div><span class="step-badge">02 <span>/ 02</span></span></div>
-      <div class="stats"><div class="stat"><span class="stat-label">BARIS DATA</span><strong id="rowCount">—</strong><span class="stat-foot">baris ditemukan</span></div><div class="stat"><span class="stat-label">NOMOR TERLEWAT</span><strong id="gapCount">—</strong><span class="stat-foot">placeholder dibuat</span></div><div class="stat"><span class="stat-label">OUTPUT TERPISAH</span><strong id="groupCount">—</strong><span class="stat-foot">kelompok profesi</span></div></div>
-      <div class="legend"><span><i class="legend-red"></i> Nomor AN/AO terlewat</span><span><i class="legend-cell"></i> AN, AO atau nominal AP kosong</span><span class="status-label">Status: <strong id="statusLegend">lokal</strong></span></div>
+    <section class="panel results" id="resultsPanel" aria-labelledby="resultTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 02</span><h2 id="resultTitle">Output Per Outlet</h2><p class="panel-description">Periksa baris bertanda merah sebelum menyalin hasil ke Excel.</p></div><span class="step-badge">02 <span>/ 02</span></span></div>
+      <div class="stats"><div class="stat"><span class="stat-label">BARIS DATA</span><strong id="rowCount">—</strong><span class="stat-foot">Baris Ditemukan</span></div><div class="stat"><span class="stat-label">NOMOR TERLEWAT</span><strong id="gapCount">—</strong><span class="stat-foot">Placeholder Bill Kosong Dibuat</span></div><div class="stat"><span class="stat-label">OUTPUT TERPISAH</span><strong id="groupCount">—</strong><span class="stat-foot">Jumlah Outlet</span></div></div>
+      <div class="legend"><span><i class="legend-red"></i>Nomor Bill Sistem Terlewat</span><span><i class="legend-cell"></i>Document No Kosong</span><span class="status-label">Status: <strong id="statusLegend">lokal</strong></span></div>
       <div id="outputs" class="outputs"><div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan profesi.</div></div>
-      <p class="hint"><span class="hint-icon" aria-hidden="true">i</span><span>Placeholder nomor yang terlewat ditandai merah. Untuk kelompok profesi 28, 30, dan 32, placeholder mengikuti urutan AO dan profesinya ditulis ROOM CHARGE.</span></p>
+      <p class="hint"><span class="hint-icon" aria-hidden="true">i</span><span>Placeholder nomor yang terlewat ditandai merah. Untuk Miscellaneous, hanya mereka Charge non-kamar. Jika ada nomor Bill Sistem Terlewat, ditulis ROOM CHARGE.</span></p>
     </section>
-    <section class="panel instructions" aria-labelledby="rulesTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">ATURAN PEMROSESAN</span><h2 id="rulesTitle">Yang dilakukan otomatis</h2></div><span class="heading-icon" aria-hidden="true">≡</span></div><ol class="guide-list"><li><span class="guide-num">01</span><span><strong>Tanggal Indonesia</strong><br>Kolom B menjadi format tanggal bahasa Indonesia.</span></li><li><span class="guide-num">02</span><span><strong>Profesi</strong><br>Kolom D menjadi huruf kapital; Maling menjadi MALINGERS.</span></li><li><span class="guide-num">03</span><span><strong>AN dan AO</strong><br>Nomor diurutkan dan gap ditandai sesuai aturan tiap kelompok.</span></li><li><span class="guide-num">04</span><span><strong>Nominal &amp; breakdown</strong><br>AP dibersihkan; keterangan breakdown diurutkan dari nominal terbesar.</span></li></ol></section>
-    <footer class="footer"><p class="footer-processing"><strong>Informasi pemrosesan</strong><span aria-hidden="true"> · </span>Semua proses dilakukan secara lokal. File sumber tidak diubah.</p><span class="watermark">DCR DATA PROCESSOR</span></footer>
-    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    
+    <footer class="footer"><p class="footer-processing"><strong>@mrhuwaidi</strong></p></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden=""></div>
   </main>
   <script>(() => {
   'use strict';
@@ -609,5 +609,5 @@ body{padding-top:44px}
   dropzone.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
   dropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}});
 })();</script>
-</body>
-</html>
+
+</body></html>
